@@ -15,7 +15,7 @@
 </head>
 <body>
 <h1>Stryv Privacy Policy</h1>
-<p class="muted">Effective September 28, 2026</p>
+<p class="muted">Effective November 14, 2026</p>
 
 <p>Stryv is a local-first health &amp; fitness app. Your data lives on your device by default. This policy explains the small set of cases where data leaves your device, why, and how to delete it.</p>
 
@@ -23,13 +23,21 @@
 <p>Workouts, sets, nutrition logs, water, walks and routes, journal entries, supplements, and goals are stored locally on your iPhone. If you never create an account, none of this is uploaded anywhere.</p>
 
 <h2>Apple Health (HealthKit)</h2>
-<p>With your permission, Stryv reads data such as steps, workouts, heart rate, sleep, body metrics, and blood glucose to power on-device dashboards and coaching. HealthKit data is processed <strong>on your device only</strong>. It is never uploaded to our servers, never shared with third parties, never used for advertising or marketing, and never sold.</p>
+<p>With your permission, Stryv reads data such as steps, workouts, heart rate, sleep, body metrics, and blood glucose to power dashboards and coaching. HealthKit data is processed <strong>on your device</strong>, with one optional exception: the AI coach described under Coach below. It is never uploaded to our servers, never shared with third parties (apart from that optional coach), never used for advertising or marketing, and never sold.</p>
+
+<h2>Coach</h2>
+<p>By default the coach is a rule engine that runs on your device and uses no AI. It is the first row on the Coach screen in Settings, named Stryv's rules, and it works on every iPhone. On that screen you can instead turn on an AI coach that uses Apple's own models, or Gemma, a model that runs on your iPhone (see On-device AI model below). With Apple's on-device model (iOS 26 or later), everything stays on your iPhone. On iOS 27 or later you can instead choose Apple Private Cloud Compute, Apple's own cloud service. Then a short summary of what you allow the coach to read, such as steps, body mass, sleep, food totals and, if you turn it on, blood glucose, is sent to Apple to write your coaching message and meal advice. Switches on the same screen control what the coach may read, and blood glucose starts off. Our servers never see any of it, and when the coach uses Apple's models no company other than Apple is involved. The Coach screen also lists accounts for other AI providers; those rows are inactive placeholders and send nothing.</p>
+
+<h2>On-device AI model (optional)</h2>
+<p>The Coach screen also offers On this iPhone (Gemma). It runs Gemma 4 E2B, an AI model from Google, on your iPhone, so what you ask it and what it answers never leave your phone, and no account is needed. To use it you download the model once. The file is about 2.6 GB, released under the Apache License 2.0, and comes from the litert-community repository on Hugging Face. Nothing downloads until you tap Download on a sheet that states the size, where the file comes from, the storage it needs and the license; once you have agreed, a later Download after you remove the model does not ask again. The download uses Wi-Fi only: it never uses cellular data, and it waits while the network is a personal hotspot or in Low Data Mode. Hugging Face, and the network that delivers its files, can see the download request from your phone, as any website can see a visit: your IP address, the file requested and the usual technical details of a web request. Stryv adds nothing about you or your data to that request. The model is stored in the app's own storage on your iPhone and is left out of backups. Before the download starts, Stryv checks how much free storage the phone has, and that figure stays on the phone. In Settings, On-device model, Remove deletes the model, any partial download and the working files the model builds when it runs, and you can download it again any time.</p>
 
 <h2>Optional account &amp; cloud backup</h2>
 <p>You can optionally create an account (email and password, or Sign in with Apple) to back up your data and enable social features. When signed in, the following is stored on our servers (hosted by Supabase), protected by per-user access rules and encrypted in transit: workout logs, nutrition and water logs, walks and saved routes (which include location traces), journal entries, supplements, goals, and training progress. This data is used solely to back up and restore your app and to power the features described below — never for advertising.</p>
 
 <h2>Social features</h2>
 <p>If you connect with friends, Stryv shares only pre-aggregated daily summaries with the connections you approve — streaks, workout counts, and personal-record names — plus reactions and comments you post. Raw logs, health data, and location data are never shared with other users.</p>
+<p>Name search is off by default. People can add you only if they type your exact handle. If you turn on Let people find me in Edit profile, your handle, display name, and profile photo can show up when another Stryver searches by name; anyone you have blocked never sees you, and you can turn it off at any time.</p>
+<p>Stryv stores the app build number on your profile so friends and people with a pending request know what your app can show.</p>
 
 <h2>Reports and blocks</h2>
 <p>You can report a post, a comment, or a person, and you can block anyone. When you report something, we store the report: what you reported, the reason you picked, any details you typed, and a copy of the reported content as it was at that moment. When you block someone, we store the block, and any comments or reactions the two of you left on each other's posts are deleted. Reports and blocks are used only to review and act on content that breaks the community rules. The person you report or block is not told. Reports and blocks are deleted when your account is deleted.</p>
@@ -37,20 +45,32 @@
 <h2>Food search</h2>
 <p>When you search for a food or scan a barcode, your search text or barcode is sent to food databases (USDA FoodData Central, Open Food Facts, and FatSecret — the FatSecret lookup goes through our server so API keys stay private). Search queries are used only to return results; they are not linked to your identity and we do not store them.</p>
 
+<h2>Photo estimates (optional)</h2>
+<p>If you choose Snap a plate and tap Allow photo estimates, the photo you take or pick, and any note you type about the meal, are sent straight from your phone to the AI service you chose, Anthropic (the company that makes Claude) or OpenAI, using your own API key. Our servers are not involved: Stryv never receives the photo, the note or your key, and it does not need a Stryv account. The service analyzes the photo to estimate the foods, portions and macros on your plate. This only happens after you allow it, the permission names the service, and you can turn it off in Settings. Your API key is stored in your phone&rsquo;s keychain, on that device only. It is not in iCloud Keychain or in Stryv&rsquo;s cloud backup, it does not move to a new phone, and it is sent only to the service it belongs to. The service handles the photo under its own terms and privacy policy. The estimate reaches Stryv only once you add it to your food log, where it is saved and backed up like any other logged food: on your device, and in your backup if you have an account.</p>
+
 <h2>Location</h2>
 <p>With your permission, Stryv uses your location to build walking loops from where you are and to follow your position along a route, including while your screen is off during a walk. Route data stays on your device unless you have an account, in which case your saved routes and walk logs are included in your encrypted backup.</p>
 
+<h2>Crash and diagnostic reports</h2>
+<p>When Stryv crashes, is terminated by the system, or freezes, it sends a diagnostic report to Sentry, our crash-reporting service. A report holds the device model, iOS version, app version and build, language and time zone, free memory and storage, battery and connectivity state at that moment, whether Low Power Mode was on, the stack trace showing where the app failed, and the app's own foreground and background events. To show where a freeze happened, it also holds which tab or the workout log was in front and the screens opened before it, each from a fixed list of screens (such as "train" or "workout_log"), whether a workout was in progress, and the size of your workout history as a range (for example 50 to 199 sessions), never the exact count. A report can also hold the internal code names of the screens being shown, never what is on them. It never includes health or food data, anything you logged in a workout (a weight, a rep count, an exercise name or a note), account identity, or an advertising or vendor identifier. About once a day, Stryv also sends a count of how the app's process ended, by reason (for example a normal exit, the memory limit or the watchdog), with the same device and app details as a crash report and nothing about what you were doing. None of this is linked to you or used to track you, and it is used only to find and fix bugs.</p>
+
+<h2>Anonymous usage analytics</h2>
+<p>Stryv counts which features are used so we can improve them, through PostHog, our product-analytics service, hosted in the United States. Each count sends exactly this: the name of a feature event (for example, that a workout was finished), at most a kind, a count or a size bucket (such as "program", "3 steps" or "11-20 sets"), the app version and build, the iOS version, the analytics library's name and version, three fixed privacy flags, an event ID and a timestamp, a random per-session ID, and a random anonymous ID that is created on this phone, never tied to your account, and deleted when you turn the switch off. The same anonymous ID and your time zone go with the request that asks PostHog which version of a screen to show. No logged value ever leaves your device: not a weight, a rep, a meal, a food name, a sleep or heart reading, a note, a name, a handle, or an email address. We turn off location lookup from your IP address, and screen views, taps and session recordings are not collected. PostHog acts as our processor.</p>
+<p>You can turn this off any time in <strong>Settings&nbsp;&rarr; Privacy&nbsp;&rarr; Share anonymous usage</strong>. Turning it off makes no further request of any kind to PostHog, and deletes the anonymous ID. Because these counts cannot be matched to a person, they are not covered by Delete Account; they expire on PostHog's standard retention schedule. The counts are not used to track you across apps or websites.</p>
+
 <h2>What we don't do</h2>
-<p>Stryv has no ads and no third-party analytics or tracking SDKs. We do not track you across apps or websites, and we never sell your data.</p>
+<p>Stryv has no ads and no advertising or tracking SDKs; the only third-party SDKs that send anything off your device on their own are the crash reporter and the anonymous usage analytics described above. We do not track you across apps or websites, and we never sell your data.</p>
 
 <h2>Deleting your data</h2>
-<p>Local data is removed by deleting the app. If you have an account, you can permanently delete it and all server-side data from within the app: <strong>Settings&nbsp;→ Account&nbsp;→ Delete Account</strong>. Deletion is immediate and irreversible.</p>
+<p>Local data is removed by deleting the app, with two exceptions that iOS keeps in your keychain after an app is deleted. The API key you saved for photo estimates stays in your phone&rsquo;s keychain; Stryv removes it the first time the app opens after you reinstall it, so a reinstall starts with no key, and Remove key in Settings deletes it right away. The key that encrypts your cloud backup, which exists only if you have an account, stays in your iCloud Keychain on purpose, so a new phone can still read your backup. If you have an account, you can permanently delete it and all server-side data from within the app: <strong>Settings&nbsp;→ Account&nbsp;→ Delete Account</strong>. Deletion is immediate and irreversible.</p>
 
 <h2>Children</h2>
 <p>Stryv is not directed at children under 13, and we do not knowingly collect data from them.</p>
 
 <h2>Changes</h2>
 <p>If this policy changes, the new version will be posted at this address with an updated effective date.</p>
+<p>November 3, 2026: added the section on anonymous usage analytics and its Settings switch, and updated the statement about third-party SDKs.</p>
+<p>November 14, 2026: crash and diagnostic reports now also say which tab or the workout log was in front and which screens came before it, whether a workout was in progress, the size of the workout history as a range, and whether Low Power Mode was on; the section also names the internal screen names a report can hold, and says that Stryv now sends a daily count of how the app's process ended, by reason.</p>
 
 <h2>Contact</h2>
 <p>Questions or requests: <a href="mailto:brian@stryv.health">brian@stryv.health</a></p>
