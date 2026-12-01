@@ -2,18 +2,926 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stryv</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stryv: beat last time</title>
+<meta name="description" content="Stryv is an iPhone app for your body, diet, health and progress, all in one place: training, food, water, sleep, meds and supplements, a journal, and a few friends who keep you at it. Join the beta on TestFlight.">
+<meta name="theme-color" content="#1C1B18">
+<meta property="og:title" content="Stryv: beat last time">
+<meta property="og:description" content="Your body, diet, health and progress, all in one place. Join the beta on TestFlight.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://stryvapp.github.io/assets/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/img/life/hero-climber-tall.webp" media="not all and (min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/life/hero-climber.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-         max-width: 680px; margin: 0 auto; padding: 4rem 1.25rem; line-height: 1.6; color: #1c1c1e; }
-  a { color: #0a84ff; }
-  @media (prefers-color-scheme: dark) { body { background: #000; color: #f2f2f7; } }
+/* The TestFlight invite lives in every link marked data-join. To change it, search for testflight.apple.com in this file. */
+@font-face{font-family:"Bricolage Grotesque";src:url(assets/fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+
+:root{
+  --night:#1C1B18; --night-surface:#26251F; --night-line:#3C3A33;
+  --cream:#F3EFE6; --paper:#FBF9F4; --line:#E6E0D2;
+  --stone:#DCD3BE; --stone-deep:#C2B79F; --slate:#8B8374;
+  --moss:#4B6B3C; --moss-night:#8FA37E; --clay:#B5562F; --clay-night:#F0A56B; --copper:#B8744A;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:"Instrument Sans","Avenir Next",system-ui,sans-serif;
+  --gutter:clamp(20px,5.2vw,64px);
+  --out:cubic-bezier(.16,1,.3,1);
+  --spring:cubic-bezier(.34,1.42,.5,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--night);color:var(--cream);font:400 1.0625rem/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,svg{display:block;max-width:100%}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}
+ol,ul{padding:0;list-style:none}
+a{color:inherit}
+:focus-visible{outline:2.5px solid var(--clay-night);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--cream);color:var(--night);padding:10px 16px;border-radius:99px;font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.035em;line-height:.94;text-wrap:balance}
+h2{font-size:clamp(2.3rem,9.6vw,4.4rem)}
+.say{max-width:34ch;font-size:clamp(1.0625rem,2.2vw,1.2rem);color:var(--sub)}
+h2 + .say{margin-top:clamp(18px,3vw,28px)}
+
+/* Buttons, in the app's own grammar: a full capsule, ink on ground. */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:0 28px;border:0;border-radius:99px;background:var(--cream);color:var(--night);font:600 1.0625rem/1 var(--body);text-decoration:none;cursor:pointer;transition:transform .5s var(--out),background-color .25s}
+.btn svg{width:18px;height:18px;flex:none;transition:transform .5s var(--out)}
+.btn:hover{background:#fff}
+.btn:hover svg{transform:translateX(4px)}
+.btn:active{transform:scale(.97)}
+.btn.on-light{background:var(--night);color:var(--cream)}
+.btn.on-light:hover{background:#000}
+
+/* ---------- Layers: every section is a band of rock ---------- */
+.layer{position:relative;overflow-x:clip;background:var(--bg);color:var(--fg);padding:clamp(84px,15vw,170px) var(--gutter) clamp(120px,20vw,230px)}
+.layer::before{content:"";position:absolute;inset:0;background:url(assets/img/grain.png);opacity:var(--grain,.5);pointer-events:none}
+.layer > *{position:relative}
+.night{--bg:var(--night);--fg:var(--cream);--sub:#B9B39F;--accent:var(--moss-night);--grain:.35}
+.cream{--bg:var(--cream);--fg:var(--night);--sub:#57534A;--accent:var(--moss)}
+.stone{--bg:var(--stone);--fg:var(--night);--sub:#4C473D;--accent:#3F5C32}
+.mossy{--bg:#46653A;--fg:var(--cream);--sub:#DCE5CD;--accent:#F3D9A8;--grain:.45}
+.paper{--bg:var(--paper);--fg:var(--night);--sub:#57534A;--accent:var(--moss)}
+.fold{position:absolute !important;left:-6%;bottom:calc(100% - 1px);width:112%;max-width:none;height:clamp(44px,8.5vw,104px)}
+.fold path{transform:translateX(calc((var(--f,.5) - .5)*var(--k,0%)))}
+.fold path:nth-child(1){--k:-7%}.fold path:nth-child(2){--k:6%}.fold path:nth-child(3){--k:-3%}
+.fold.flip{transform:scaleX(-1)}
+.wrap{max-width:1180px;margin-inline:auto}
+
+/* ---------- Phones ---------- */
+.phone{--w:min(70vw,300px);position:relative;flex:none;width:var(--w);padding:calc(var(--w)*.03);border-radius:calc(var(--w)*.168);background:#0c0b0a;box-shadow:inset 0 0 0 1.5px #5d5950,inset 0 0 0 4px #191815,0 calc(var(--w)*.14) calc(var(--w)*.2) calc(var(--w)*-.09) rgba(18,12,6,.6),0 calc(var(--w)*.03) calc(var(--w)*.05) rgba(18,12,6,.22);rotate:var(--r,0deg)}
+.phone img{width:100%;height:auto;border-radius:calc(var(--w)*.138)}
+.phone::after{content:"";z-index:2;position:absolute;top:calc(var(--w)*.058);left:50%;translate:-50% 0;width:calc(var(--w)*.27);height:calc(var(--w)*.078);border-radius:99px;background:#060606}
+
+.phone[data-scrub]{transform:perspective(1100px) translateY(calc((1 - var(--e,1))*96px)) rotateX(calc((1 - var(--e,1))*28deg)) rotateY(calc((1 - var(--e,1))*var(--ty,-16deg))) scale(calc(.86 + var(--e,1)*.14));transform-origin:50% 100%}
+.phone::before{content:"";position:absolute;z-index:1;inset:calc(var(--w)*.03);border-radius:calc(var(--w)*.138);background:linear-gradient(112deg,rgba(255,255,255,0) 38%,rgba(255,244,225,.3) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:260% 100%;background-position:calc(105% - var(--p,.5)*110%) 0;opacity:0;pointer-events:none}
+.scrub .phone[data-scrub]::before{opacity:1}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;overflow:clip;background:var(--night)}
+.hero-media{position:absolute;inset:0;z-index:-1;background:#2b231c url(assets/img/life/hero-climber-tall.webp) center top/cover no-repeat}
+.hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,27,24,.5) 0%,rgba(28,27,24,0) 20%,rgba(28,27,24,0) 40%,rgba(28,27,24,.72) 68%,rgba(28,27,24,.96) 90%,#1C1B18 100%)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) var(--gutter) 0}
+.wordmark{display:block;width:clamp(92px,24vw,132px);aspect-ratio:602.8/209.5;background:currentColor;-webkit-mask:url(assets/img/wordmark.svg) center/contain no-repeat;mask:url(assets/img/wordmark.svg) center/contain no-repeat}
+.top-link{font-weight:600;font-size:.95rem;padding:14px 2px;line-height:1;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px;text-decoration-color:rgba(243,239,230,.55)}
+.top-link:hover{text-decoration-color:var(--cream)}
+.hero-body{margin-top:auto;display:grid;gap:32px;padding:0 var(--gutter) max(34px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(4.4rem,22.5vw,6rem);line-height:.84;letter-spacing:-.04em}
+h1 span{display:block}
+.lede{margin-top:22px;max-width:30ch;font-size:clamp(1.0625rem,4.4vw,1.25rem);line-height:1.42;color:#E9E3D6}
+.hero .btn{margin-top:26px;width:100%}
+.fine{margin-top:14px;font-size:.875rem;color:#C9C2B1;text-align:center}
+.hero-phone{display:none}
+.scrub .hero-copy{transform:translateY(calc(var(--h,0)*-80px));opacity:calc(1 - var(--h,0)*1.5)}
+.scrub .hero-media{transform:scale(calc(1 + var(--h,0)*.16));transform-origin:50% 30%}
+.scrub .hero-phone{translate:0 calc(var(--h,0)*-120px)}
+
+/* ---------- 1. Last time ---------- */
+#last-time{padding-top:clamp(64px,12vw,150px)}
+.lt-grid{display:grid;gap:clamp(44px,8vw,80px);justify-items:center}
+.lt-copy{justify-self:start}
+.lt-copy .say + .say{margin-top:14px}
+
+.demo{width:100%;max-width:430px;padding:22px 20px 20px;border-radius:26px;background:var(--night-surface);box-shadow:inset 0 0 0 1px var(--night-line),0 34px 60px -30px rgba(0,0,0,.7)}
+.demo h3{font-size:1.2rem;font-weight:600;letter-spacing:-.015em;line-height:1.15}
+.demo-last{margin-top:8px;display:inline-flex;gap:7px;align-items:center;padding:6px 11px;border-radius:99px;background:#33312A;font-size:.85rem;color:#CFC8B6}
+.demo-last b{font-weight:600;color:var(--cream);font-variant-numeric:tabular-nums}
+.demo-set{position:relative;overflow:visible;display:flex;align-items:baseline;gap:14px;margin-top:20px;padding:16px 18px;border-radius:18px;background:#1F1E1A;box-shadow:inset 0 0 0 1px var(--night-line)}
+.num{display:flex;align-items:baseline;gap:6px}
+.num output{font:700 2.5rem/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:1.2ch}
+.num span{font-size:.9rem;color:#B9B39F}
+.times{font:500 1.5rem/1 var(--display);color:#8C8676}
+.best{position:absolute;right:12px;top:-13px;padding:6px 12px;border-radius:99px;background:var(--clay-night);color:#2A1608;font-size:.8rem;font-weight:700;letter-spacing:.01em;opacity:0;transform:translateY(8px) scale(.9);transition:opacity .2s,transform .2s}
+.best.is-on{opacity:1;transform:none;transition:opacity .2s,transform .55s var(--spring)}
+.demo-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.demo-steps button{min-height:48px;border:0;border-radius:99px;background:transparent;box-shadow:inset 0 0 0 1px #4A473E;color:var(--cream);font:600 .9rem/1 var(--body);cursor:pointer;transition:background-color .2s,transform .4s var(--out);touch-action:manipulation}
+.demo-steps button:hover{background:#33312A}
+.demo-steps button:active{transform:scale(.94)}
+.demo-log{width:100%;margin-top:12px;font-variant-numeric:tabular-nums;touch-action:manipulation}
+.demo-log.is-done{background:var(--moss-night)}
+.demo-status{min-height:2.9em;margin-top:14px;font-size:.95rem;line-height:1.45;color:#D6CFBE}
+.demo-note{margin-top:6px;font-size:.8rem;color:#8F8979}
+.bump{animation:bump .4s var(--out)}
+@keyframes bump{0%{transform:translateY(0)}35%{transform:translateY(-7px)}100%{transform:translateY(0)}}
+
+/* ---------- 2. Strata ---------- */
+.ore{position:relative;height:clamp(240px,58vw,560px);background:#3a2a20 url(assets/img/ore.webp) center/cover no-repeat}
+.ore .fold,.crew-art .fold{bottom:auto;top:-1px;transform:scaleY(-1);z-index:1}
+.ore .fold.low{top:auto;bottom:-1px;transform:none}
+.loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.loop.is-on{opacity:1}
+#strata{padding-top:clamp(40px,7vw,90px)}
+.ore::before{content:"";position:absolute;inset:0;background:linear-gradient(104deg,rgba(255,220,180,0) 40%,rgba(255,220,180,.34) 50%,rgba(255,220,180,0) 60%) no-repeat;background-size:300% 100%;background-position:calc(110% - var(--p,.5)*120%) 0;mix-blend-mode:screen;opacity:0;pointer-events:none}
+.scrub .ore{background-position:calc(36% + var(--p,.5)*28%) 50%}
+.scrub .ore::before{opacity:1}
+.stack{width:100%;max-width:560px;margin-top:40px}
+.stack-count{display:flex;align-items:baseline;gap:8px;margin-bottom:14px;font:700 1.15rem/1 var(--display);letter-spacing:-.01em;color:var(--clay-night)}
+.stack-count b{min-width:1.3ch;font-size:3rem;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stack svg{width:100%;height:clamp(190px,50vw,280px);overflow:visible}
+.stack path:last-of-type{transition:fill .8s ease}
+.stack.is-cu path:last-of-type{fill:#B8744A}
+.today{margin-top:22px}
+.today-head{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#B9B39F}
+.today-head span{font-weight:400;font-size:.9rem;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.today ul{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.today li{--on:clamp(0,calc((var(--p,1) - .4 - var(--q)*.02)*400),1);position:relative;padding-left:28px;font-size:.98rem;line-height:1.3}
+.today li span{opacity:calc(.5 + var(--on)*.5);transition:opacity .3s}
+.today li::before,.today li::after{content:"";position:absolute;left:0;top:.08em;width:18px;height:18px;border-radius:50%}
+.today li::before{box-shadow:inset 0 0 0 1.5px #7D776A}
+.today li::after{background:var(--moss-night) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%2312170E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9.4l2.7 2.7L13 6.6'/%3E%3C/svg%3E") center/18px no-repeat;opacity:var(--on);transform:scale(calc(.3 + var(--on)*.7));transition:opacity .25s,transform .5s var(--spring)}
+.today-note{margin-top:14px;font-size:.95rem;color:#B9B39F}
+.today-note .b{display:none;color:var(--clay-night)}
+.is-cu .today-note .a{display:none}
+.is-cu .today-note .b{display:inline}
+.stack path{--t:clamp(0,calc(var(--p,1)*60 - 5 - var(--i)),1);opacity:var(--t);transform:translateY(calc((1 - var(--t))*-54px));stroke:rgba(20,16,10,.3);stroke-width:1;vector-effect:non-scaling-stroke}
+.st-grid{display:grid;gap:clamp(44px,8vw,80px);justify-items:center}
+.st-copy{justify-self:start}
+.st-copy em{font-style:normal;color:var(--clay-night)}
+
+/* ---------- 3. Home ---------- */
+.pair{display:flex;justify-content:center;align-items:flex-start;margin-top:clamp(48px,9vw,90px);padding-bottom:10px}
+.pair .phone{--w:min(52vw,290px)}
+.pair .phone:first-child{--r:-4deg;z-index:1;margin-right:calc(var(--w)*-.2)}
+.pair .phone:last-child{--r:5deg;margin-top:calc(var(--w)*.34)}
+.lt-pair{margin-top:0;width:100%}
+
+/* ---------- Habits ---------- */
+#habits{padding-top:clamp(40px,7vw,90px)}
+.hb-grid{display:grid;grid-template-columns:minmax(0,1fr)}
+.habits{margin-top:clamp(30px,5vw,44px);max-width:560px;border-top:1px solid var(--night-line)}
+.habits > li{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;padding:22px 0;border-bottom:1px solid var(--night-line)}
+.habits .ico{width:32px;height:32px;margin-top:2px;fill:none;stroke:var(--clay-night);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.scrub .habits .ico *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s var(--out);transition-delay:calc(var(--n,0)*110ms + .25s)}
+.scrub .habits .is-in .ico *{stroke-dashoffset:0}
+.habits h3{font:600 1.3rem/1.1 var(--display);letter-spacing:-.02em}
+.habits p{margin-top:6px;color:var(--sub);max-width:44ch}
+.sip{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 14px;border-radius:18px;background:var(--night-surface);box-shadow:inset 0 0 0 1px var(--night-line);max-width:340px}
+.sip .ring{flex:none;width:44px;height:44px;rotate:-90deg;fill:none;stroke-width:6}
+.sip .ring circle{stroke:#3A3830}
+.sip .ring .fill{stroke:#7FB0BC;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--oz,60));transition:stroke-dashoffset .8s var(--out)}
+.sip p{margin:0;flex:1;font-size:.9rem;line-height:1.25;color:#B9B39F}
+.sip p b{display:block;font:700 1.35rem/1 var(--display);letter-spacing:-.02em;color:#7FB0BC;font-variant-numeric:tabular-nums}
+.sip button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:transparent;box-shadow:inset 0 0 0 1px #4A473E;color:var(--cream);font:600 .95rem/1 var(--body);cursor:pointer;touch-action:manipulation;transition:background-color .2s,transform .4s var(--out)}
+.sip button:hover{background:#33312A}
+.sip button:active{transform:scale(.94)}
+.sip button:disabled{box-shadow:none;background:var(--moss-night);color:#12170E;cursor:default}
+.habits .sip-note{min-height:1.4em;margin-top:8px;font-size:.85rem;color:#8F8979}
+#habits .pair{margin-top:clamp(48px,9vw,90px)}
+
+/* ---------- 4. Eat, 5. Walk ---------- */
+.split{display:grid;gap:clamp(44px,8vw,80px);justify-items:center}
+.split > div{justify-self:start}
+.ticks{margin-top:26px;display:grid;gap:10px;max-width:34ch}
+.ticks li{position:relative;padding-left:30px;color:var(--fg)}
+.ticks li::before{content:"";position:absolute;left:2px;top:.42em;width:15px;height:8px;border-left:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);rotate:-45deg;border-radius:1px}
+/* ---------- More than the gym ---------- */
+#more{padding-bottom:clamp(50px,9vw,100px)}
+#more .split{grid-template-columns:minmax(0,1fr)}
+#more .split > div{justify-self:stretch;min-width:0}
+.kinds{display:grid;gap:12px;overflow:hidden;margin:clamp(34px,6vw,54px) calc(var(--gutter)*-1) 0}
+.kinds ul{display:flex;gap:12px;width:max-content;padding-inline:var(--gutter);transform:translateX(calc(var(--p,.5)*-16%))}
+.kinds ul + ul{transform:translateX(calc((var(--p,.5) - 1)*16%))}
+.kinds li{flex:none;padding:13px 22px;border-radius:99px;box-shadow:inset 0 0 0 1.5px rgba(243,239,230,.42);font:600 clamp(1.1rem,4.4vw,1.5rem)/1 var(--display);letter-spacing:-.02em;white-space:nowrap}
+.kinds li.q{background:var(--cream);color:#2F4727;box-shadow:none}
+#more .phone{--w:min(70vw,300px);--r:-3deg}
+#walk{padding-top:clamp(36px,7vw,80px);padding-bottom:0}
+#walk .phone{--w:min(78vw,340px);--r:3deg;margin-bottom:calc(var(--w)*-.5)}
+.walk-vis{position:relative;display:flex;justify-content:center;width:100vw;margin-inline:calc(var(--gutter)*-1);padding-top:clamp(130px,40vw,210px)}
+.trail{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.trail .grid{fill:none;stroke:rgba(243,239,230,.1);stroke-width:1.5}
+.route{fill:none;stroke:var(--clay-night);stroke-width:6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,calc((var(--p,1) - .06)*2.1),1));opacity:.9}
+.head{fill:var(--cream);stroke:var(--clay-night);stroke-width:4}
+#walk + .layer{padding-top:clamp(120px,20vw,220px)}
+
+/* ---------- 6. Progress ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,4vw,56px);margin-top:clamp(44px,8vw,80px);justify-items:center}
+.two .phone{--w:min(42vw,300px)}
+.two .cap{margin-top:20px;font:600 clamp(1.05rem,3.8vw,1.5rem)/1.12 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.two .cap span{display:block;margin-top:8px;font:400 clamp(.85rem,2.8vw,1rem)/1.45 var(--body);letter-spacing:0;color:var(--sub)}
+.two > div{width:min(42vw,300px)}
+
+/* ---------- 7. Yours ---------- */
+.also{margin-top:clamp(56px,10vw,110px);border-top:1px solid var(--night-line)}
+.also div{display:grid;gap:6px;padding:22px 0;border-bottom:1px solid var(--night-line)}
+.also dt{font:600 1.3rem/1.1 var(--display);letter-spacing:-.02em}
+.also dd{color:var(--sub);max-width:52ch}
+.policy{margin-top:26px;font-size:.95rem;color:var(--sub)}
+.policy a{color:var(--cream);text-underline-offset:3px}
+
+/* ---------- Stryvers ---------- */
+.crew{position:relative;isolation:isolate;background:var(--night);color:var(--cream);padding:0 var(--gutter) clamp(30px,6vw,70px)}
+.crew-art{position:relative;height:clamp(400px,104vw,640px);margin:0 calc(var(--gutter)*-1);background:#3b3027 url(assets/img/life/friends-2048.webp) 72% 40%/cover no-repeat;background-image:image-set(url(assets/img/life/friends-1024.webp) 1x,url(assets/img/life/friends-2048.webp) 2x)}
+.crew-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,27,24,0) 40%,rgba(28,27,24,.78) 80%,#1C1B18 100%)}
+.crew-body{position:relative;max-width:1180px;margin:clamp(-170px,-30vw,-120px) auto 0}
+.crew .say{color:#D9D2C2}
+.crew .say + .say{margin-top:14px}
+.crew .ticks{margin-top:28px}
+#yours{padding-top:clamp(56px,9vw,110px)}
+
+/* ---------- Life: one person on the rock ---------- */
+.life{position:relative;isolation:isolate;margin:0;background:var(--night);color:var(--cream);overflow:clip}
+.life > img{width:100%;height:clamp(460px,128vw,760px);object-fit:cover;object-position:var(--pos,50% 50%)}
+.life::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--from,#1C1B18) 0%,transparent 14%,transparent 42%,rgba(28,27,24,.55) 62%,rgba(28,27,24,.86) 84%,#1C1B18 100%)}
+.life .fold{bottom:auto;top:-1px;transform:scaleY(-1);z-index:2}
+.life .fold.low{top:auto;bottom:-1px;transform:none}
+.life-copy{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 var(--gutter) clamp(88px,15vw,176px)}
+.life-copy > div{max-width:1180px;margin-inline:auto}
+.life-big{font:800 clamp(3.1rem,15.5vw,7.6rem)/.86 var(--display);letter-spacing:-.045em;text-wrap:balance;max-width:10ch;text-shadow:0 2px 30px rgba(18,12,6,.35)}
+.life-say{margin-top:clamp(14px,2.4vw,22px);max-width:32ch;font-size:clamp(1.0625rem,2.2vw,1.2rem);line-height:1.45;color:#E9E3D6}
+@media (max-width:959px){.life-inset .life-say{max-width:24ch}}
+.scrub .life > img{transform:scale(calc(1.07 - var(--p,.5)*.07));transform-origin:50% 60%}
+.life-inset{position:relative;isolation:isolate;margin:clamp(40px,7vw,72px) calc(var(--gutter)*-1) 0;overflow:clip;background:var(--night);color:var(--cream)}
+.life-inset img{width:100%;height:clamp(320px,82vw,620px);object-fit:cover;object-position:var(--pos,62% 50%)}
+.life-inset::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(28,27,24,0) 38%,rgba(28,27,24,.82) 100%)}
+.life-inset .life-copy{padding:0 var(--gutter) clamp(24px,4vw,44px)}
+.life-inset .life-big{font-size:clamp(2.4rem,10vw,5.2rem)}
+@media (max-width:959px){
+  /* On a phone the person fills a third of the frame, so the copy sits under the photo, pulled up into its faded bottom. */
+  .life::after{bottom:auto;height:clamp(460px,128vw,760px)}
+  .life > .life-copy{position:relative;margin-top:clamp(-150px,-16vw,-92px)}
+  .scrub .life > img{transform-origin:50% 100%}
+}
+
+/* ---------- 8. Join ---------- */
+.join{position:relative;isolation:isolate;color:var(--cream);background:var(--night);padding:0 var(--gutter) clamp(72px,12vw,130px)}
+.join-art{position:relative;height:clamp(420px,112vw,600px);margin:0 calc(var(--gutter)*-1);background:#3b3027 url(assets/img/trail-portrait.webp) center 62%/cover no-repeat}
+.join-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,27,24,0) 45%,rgba(28,27,24,.8) 82%,#1C1B18 100%)}
+.join-body{position:relative;margin-top:clamp(-150px,-28vw,-110px)}
+.join .say{color:#D9D2C2}
+.steps{counter-reset:s;margin:34px 0 34px;display:grid;gap:0;max-width:520px}
+.steps li{counter-increment:s;position:relative;padding:18px 0 18px 54px;border-top:1px solid rgba(243,239,230,.18);color:#D9D2C2}
+.steps li:last-child{border-bottom:1px solid rgba(243,239,230,.18)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:14px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--moss-night);color:var(--moss-night);font:700 1rem/1 var(--display)}
+.steps b{display:block;color:var(--cream);font-weight:600}
+.steps a{text-underline-offset:3px}
+.join .btn{width:100%;max-width:520px}
+.qr{display:none}
+
+footer{position:relative;background:#141310;color:#A9A292;padding:44px var(--gutter) calc(110px + env(safe-area-inset-bottom));font-size:.9rem}
+footer .wordmark{width:84px;color:var(--cream)}
+.foot-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px}
+.foot-links a{color:var(--cream);text-decoration:none;padding:8px 0;border-bottom:1px solid transparent}
+.foot-links a:hover{border-color:currentColor}
+.legal{margin-top:20px;max-width:62ch;line-height:1.5}
+
+/* ---------- Dock: the one action, always in reach ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));pointer-events:none;transform:translateY(130%);transition:transform .6s var(--out)}
+.dock.is-on{transform:none}
+.dock .btn{pointer-events:auto;min-height:52px;padding:0 30px;background:var(--moss-night);color:#12170E;box-shadow:0 14px 34px -10px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.25)}
+.dock .btn:hover{background:#A3B692}
+
+/* ---------- Motion ---------- */
+.words .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.06em .04em .16em;margin:-.06em -.04em -.16em}
+.words .w > span{display:inline-block;transform:translateY(112%);transition:transform 1s var(--out);transition-delay:calc(var(--n)*60ms)}
+.words.is-in .w > span{transform:none}
+.scrub .lay{opacity:0;transform:translateY(24px);transition:opacity .7s var(--out),transform 1s var(--out);transition-delay:calc(var(--n,0)*110ms)}
+.scrub .lay.is-in{opacity:1;transform:none}
+.scrub .join-art{background-position:center calc(80% - var(--p,.5)*44%)}
+.scrub .join-art .loop{object-position:center calc(80% - var(--p,.5)*44%)}
+.scrub .crew-art{background-position:72% calc(70% - var(--p,.5)*40%)}
+.scrub .ore .loop{object-position:calc(36% + var(--p,.5)*28%) 50%}
+@media (prefers-reduced-motion:no-preference){
+  /* The one authored moment: the headline lands the way today's layer lands in the app. */
+  h1 span,.lede,.hero .btn,.fine{animation:land 1s var(--spring) both}
+  h1 span:nth-child(2){animation-delay:.12s}
+  .lede{animation:settle .9s var(--out) .34s both}
+  .hero .btn{animation:settle .9s var(--out) .46s both}
+  .fine{animation:settle .9s var(--out) .56s both}
+  @keyframes land{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+  @keyframes settle{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .glint::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,rgba(184,116,74,0) 40%,rgba(184,116,74,.42) 50%,rgba(184,116,74,0) 60%);transform:translateX(-130%);animation:glint 6.5s 2.4s infinite;pointer-events:none}
+  @keyframes glint{0%{transform:translateX(-130%)}18%,100%{transform:translateX(130%)}}
+  .demo-set.flash::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,rgba(240,165,107,0) 35%,rgba(240,165,107,.4) 50%,rgba(240,165,107,0) 65%) no-repeat;background-size:300% 100%;animation:flash .9s var(--out) both;pointer-events:none}
+  @keyframes flash{from{background-position:120% 0}to{background-position:-20% 0}}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dock,.btn,.btn svg,.best,.sip .ring .fill,.sip button{transition:none}}
+
+/* ---------- Wider screens ---------- */
+@media (min-width:700px){
+  .hero .btn,.join .btn{width:auto}
+  .fine{text-align:left}
+  .demo{padding:26px 24px 22px}
+}
+@media (min-aspect-ratio:1/1){
+  .scrub .crew-art{background-position:center top}
+  .hero-media{background-image:url(assets/img/life/hero-climber.webp);background-position:center}
+  .join-art{background-image:url(assets/img/trail-wide.webp);background-position:center 55%}
+}
+@media (min-width:960px) and (min-aspect-ratio:1/1){
+  .hero-media{background-size:max(150vw,178svh) auto;background-position:100% 50%}
+}
+/* Near-square desktop windows: the 178svh branch wins and 100% would put the climber behind the copy. */
+@media (min-width:960px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:6/5){
+  .hero-media{background-position:85% 50%}
+}
+@media (min-width:960px){
+  body{font-size:1.125rem}
+  h1{font-size:6rem}
+  .hero-media::after{background:linear-gradient(90deg,rgba(28,27,24,.86) 0%,rgba(28,27,24,.5) 36%,rgba(28,27,24,0) 62%),linear-gradient(180deg,rgba(28,27,24,.35) 0%,rgba(28,27,24,0) 22%,rgba(28,27,24,0) 62%,#1C1B18 100%)}
+  .hero-body{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:60px;max-width:1308px;width:100%;margin-inline:auto;padding-bottom:0}
+  .hero-copy{padding-bottom:max(64px,9svh)}
+  .lede{max-width:34ch}
+  .hero-phone{display:block;--w:min(24vw,330px,33svh);--r:4deg;margin:0 4vw max(44px,6svh) 0}
+  .lt-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;justify-items:start;column-gap:80px}
+  .lt-copy{grid-column:1;grid-row:1}
+  .lt-grid .demo{grid-column:1;grid-row:2}
+  .lt-pair{grid-column:2;grid-row:1 / span 2;align-self:center}
+  .lt-pair .phone{--w:min(21vw,262px)}
+  .st-grid{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:100px}
+  .st-grid .phone{--w:320px;--r:-3deg;order:-1}
+  .home-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;column-gap:60px}
+  .pair,#habits .pair{margin-top:0}
+  .hb-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:60px}
+  #more .split{grid-template-columns:minmax(0,1fr) auto}
+  .kinds{margin-inline:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .kinds ul{padding-inline:0}
+  #more .phone{--w:300px}
+  .crew-art{height:min(78vh,720px);background-position:center top;background-image:url(assets/img/life/friends-2048.webp)}
+  .crew-body{margin-top:-220px}
+  .life > img{height:min(92vh,860px)}
+  .life::after{background:linear-gradient(90deg,rgba(28,27,24,.72) 0%,rgba(28,27,24,.3) 38%,transparent 60%),linear-gradient(180deg,var(--from,#1C1B18) 0%,transparent 14%,transparent 58%,#1C1B18 100%)}
+  .life-inset{margin-inline:0}
+  .life-inset::after{background:linear-gradient(90deg,rgba(28,27,24,.74) 0%,rgba(28,27,24,.2) 46%,transparent 64%)}
+  .split{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:100px}
+  .split .phone{--w:320px}
+  .walk-vis{width:auto;margin:0;padding:150px 70px 0}
+  .trail{left:-40%;width:180%}
+  .split.rev .phone{order:-1}
+  #walk .phone{--w:360px;margin-bottom:-180px}
+  .two{grid-template-columns:auto auto;justify-content:center;gap:110px}
+  .two .phone,.two > div{--w:300px;width:300px}
+  .yours-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:90px;align-items:start}
+  .also{margin-top:8px}
+  .join-art{height:min(72vh,680px)}
+  .join-body{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:80px;align-items:end;max-width:1180px;margin-inline:auto;margin-top:-190px}
+  .qr{display:block;width:230px;padding:16px 16px 18px;border-radius:22px;background:var(--cream);color:var(--night);font-size:.9rem;line-height:1.35;font-weight:600;text-align:center}
+  .qr img{width:100%;height:auto;margin-bottom:12px}
+  footer{padding-bottom:60px}
+  .dock{justify-content:flex-end;padding-right:28px}
+}
 </style>
 </head>
-<body>
-<h1>Stryv</h1>
-<p>A local-first workout &amp; nutrition tracker for iPhone and Apple Watch. Beat last time.</p>
-<p><a href="support.html">Support</a> · <a href="privacy.html">Privacy Policy</a></p>
+<body id="top">
+<!--
+THESIS: The page is a cliff face. Each section is a band of rock, the way the app draws every day you show up as a layer of strata, and the first viewport is one climber at the cliff base, small against the rock. It refuses the app-landing default of a centered phone on a gradient with three feature cards.
+OWN-WORLD: Trailhead. Night rock, warm stone, moss and copper ore; Bricolage Grotesque over Instrument Sans; folded rock seams between sections; real captures in plain hardware.
+STORY: It remembers last time, so I can beat it. I try the set row myself, see the real screens, and join on TestFlight.
+FIRST VIEWPORT: A lone climber chalking up at the foot of the layered cliff at first light, the copper vein above her, wordmark top left, "Beat last time." set large at the bottom, one cream capsule to join.
+FORM: one long descent down the cliff to the trailhead, where the join action waits.
+-->
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero" data-hero>
+  <div class="hero-media" aria-hidden="true"></div>
+  <nav class="top" aria-label="Stryv">
+    <a class="wordmark" href="#top" aria-label="Stryv, back to top"></a>
+    <a class="top-link" href="#join">Join the beta</a>
+  </nav>
+  <div class="hero-body">
+    <div class="hero-copy">
+      <h1><span>Beat</span><span>last time.</span></h1>
+      <p class="lede">Your body, diet, health and progress, all in one place.</p>
+      <a class="btn glint" id="hero-cta" data-join href="https://testflight.apple.com/join/jNtzavaX">Join the beta on TestFlight
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9h13M10.5 4l5 5-5 5"/></svg>
+      </a>
+      <p class="fine">iPhone with iOS 18 or later. Spots are limited.</p>
+    </div>
+    <figure class="phone hero-phone"><img src="assets/img/shots/home-night.webp" width="720" height="1564" alt="Stryv Home at night: the day's plan, Upper A, with a Start session button."></figure>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="layer night" id="last-time" aria-labelledby="h-last">
+  <div class="wrap lt-grid">
+    <div class="lt-copy">
+      <h2 id="h-last">Conquer your goals, guided by your own data.</h2>
+      <p class="say">Stryv starts from your numbers, not a template. Targets for protein, steps, water and sleep come from your plan, and every one is yours to change.</p>
+      <p class="say">In the gym, every set arrives filled in from your own history: the weight you lifted, the reps you hit, and a nudge to go heavier once you have earned it. Try it.</p>
+    </div>
+
+    <div class="demo" aria-label="Try the set row">
+      <h3>Incline Barbell Bench Press</h3>
+      <p class="demo-last">Last time <b id="d-last">205 × 6</b></p>
+      <div class="demo-set">
+        <div class="num"><output id="d-w">205</output><span>lb</span></div>
+        <span class="times" aria-hidden="true">×</span>
+        <div class="num"><output id="d-r">6</output><span>reps</span></div>
+        <span class="best" id="d-best" aria-hidden="true">New best</span>
+      </div>
+      <div class="demo-steps">
+        <button type="button" data-w="-5" aria-label="5 pounds lighter">−5 lb</button>
+        <button type="button" data-r="-1" aria-label="1 rep fewer">−1 rep</button>
+        <button type="button" data-r="1" aria-label="1 rep more">+1 rep</button>
+        <button type="button" data-w="5" aria-label="5 pounds heavier">+5 lb</button>
+      </div>
+      <button class="btn demo-log" id="d-log" type="button">Log 205 × 6</button>
+      <p class="demo-status" id="d-status" role="status">This is where the row opens. Add a rep, or five pounds.</p>
+      <p class="demo-note">A working sketch of the log. Nothing here is saved.</p>
+    </div>
+
+    <div class="pair lt-pair">
+      <figure class="phone" data-scrub><img loading="lazy" src="assets/img/shots/workout-night.webp" width="720" height="1564" alt="A workout in Stryv: Incline Barbell Bench Press with warm-up sets filled in, plates counted, and a Log button."></figure>
+      <figure class="phone" data-scrub><img loading="lazy" src="assets/img/shots/goals-night.webp" width="720" height="1564" alt="Goals in Stryv: targets recommended from your plan, with body fat, goal weight, protein and calories tracked against them."></figure>
+    </div>
+  </div>
+</section>
+
+<div class="ore" data-scrub role="img" aria-label="A seam of copper ore running through layered rock.">
+  <video class="loop" data-loop="assets/video/ore.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+  <svg class="fold" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C1B18" d="M0 60C230 38 430 84 720 58S1150 34 1300 54 1410 70 1440 62V96H0Z"/></svg>
+  <svg class="fold low flip" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C1B18" d="M0 60C230 38 430 84 720 58S1150 34 1300 54 1410 70 1440 62V96H0Z"/></svg>
+</div>
+
+<section class="layer night" id="strata" aria-labelledby="h-strata">
+  <div class="wrap st-grid">
+    <div class="st-copy">
+      <h2 id="h-strata">Build your daily health foundation.</h2>
+      <p class="say">Protein, steps, water, your workout, sleep, your meds and supplements, and a line in the journal. Those are the small things that make a day, and every day you show up lays down a layer of rock.</p>
+      <p class="say" style="margin-top:14px">Clear the whole day and that layer turns to <em>copper</em>. No confetti and no guilt. Just a foundation that was not there yesterday.</p>
+      <div class="stack is-cu" data-scrub aria-hidden="true">
+        <p class="stack-count"><b id="days">16</b> days</p>
+        <svg viewBox="0 0 800 400" preserveAspectRatio="none">
+          <path style="--i:0" fill="#7A7365" d="M0 368.7L20 371.6L40 373.4L60 374.1L80 373.6L100 372.0L120 369.6L140 367.1L160 364.7L180 362.9L200 361.8L220 361.4L240 361.5L260 361.6L280 361.5L300 360.8L320 359.4L340 357.3L360 354.8L380 352.2L400 350.2L420 349.0L440 349.0L460 350.3L480 352.6L500 355.8L520 359.2L540 362.4L560 364.9L580 366.6L600 367.3L620 367.3L640 366.8L660 366.2L680 365.9L700 366.2L720 367.1L740 368.4L760 369.9L780 371.0L800 371.4L800 393.8L780 392.8L760 391.5L740 390.0L720 389.0L700 388.5L680 388.5L660 389.0L640 389.6L620 389.8L600 389.4L580 388.1L560 385.8L540 382.8L520 379.5L500 376.2L480 373.5L460 371.8L440 371.4L420 372.1L400 373.9L380 376.3L360 378.9L340 381.2L320 382.9L300 383.9L280 384.2L260 384.1L240 384.0L220 384.2L200 385.0L180 386.5L160 388.7L140 391.2L120 393.7L100 395.6L80 396.6L60 396.3L40 394.8L20 392.3L0 389.1Z"/>
+          <path style="--i:1" fill="#6A6459" d="M0 348.1L20 350.4L40 351.5L60 351.4L80 350.1L100 348.0L120 345.5L140 343.0L160 340.9L180 339.6L200 339.0L220 338.9L240 339.0L260 339.1L280 338.6L300 337.4L320 335.6L340 333.2L360 330.6L380 328.3L400 326.8L420 326.4L440 327.2L460 329.2L480 332.1L500 335.5L520 338.8L540 341.6L560 343.6L580 344.7L600 344.9L620 344.5L640 343.9L660 343.5L680 343.6L700 344.2L720 345.4L740 346.8L760 348.1L780 348.8L800 348.7L800 371.4L780 371.0L760 369.9L740 368.4L720 367.1L700 366.2L680 365.9L660 366.2L640 366.8L620 367.3L600 367.3L580 366.6L560 364.9L540 362.4L520 359.2L500 355.8L480 352.6L460 350.3L440 349.0L420 349.0L400 350.2L380 352.2L360 354.8L340 357.3L320 359.4L300 360.8L280 361.5L260 361.6L240 361.5L220 361.4L200 361.8L180 362.9L160 364.7L140 367.1L120 369.6L100 372.0L80 373.6L60 374.1L40 373.4L20 371.6L0 368.7Z"/>
+          <path style="--i:2" fill="#7A7365" d="M0 327.2L20 328.8L40 329.1L60 328.2L80 326.4L100 323.9L120 321.3L140 319.1L160 317.5L180 316.6L200 316.3L220 316.4L240 316.6L260 316.3L280 315.4L300 313.8L320 311.6L340 309.0L360 306.6L380 304.8L400 303.9L420 304.3L440 305.9L460 308.5L480 311.8L500 315.2L520 318.2L540 320.6L560 322.0L580 322.5L600 322.2L620 321.7L640 321.1L660 321.0L680 321.4L700 322.4L720 323.8L740 325.2L760 326.1L780 326.3L800 325.4L800 348.7L780 348.8L760 348.1L740 346.8L720 345.4L700 344.2L680 343.6L660 343.5L640 343.9L620 344.5L600 344.9L580 344.7L560 343.6L540 341.6L520 338.8L500 335.5L480 332.1L460 329.2L440 327.2L420 326.4L400 326.8L380 328.3L360 330.6L340 333.2L320 335.6L300 337.4L280 338.6L260 339.1L240 339.0L220 338.9L200 339.0L180 339.6L160 340.9L140 343.0L120 345.5L100 348.0L80 350.1L60 351.4L40 351.5L20 350.4L0 348.1Z"/>
+          <path style="--i:3" fill="#B8744A" d="M0 305.9L20 306.7L40 306.2L60 304.6L80 302.3L100 299.7L120 297.3L140 295.4L160 294.3L180 293.8L200 293.8L220 294.0L240 293.9L260 293.3L280 291.9L300 289.9L320 287.4L340 284.9L360 282.8L380 281.6L400 281.5L420 282.7L440 285.0L460 288.1L480 291.5L500 294.7L520 297.4L540 299.1L560 299.9L580 299.9L600 299.4L620 298.8L640 298.5L660 298.7L680 299.5L700 300.8L720 302.2L740 303.3L760 303.8L780 303.4L800 301.7L800 325.4L780 326.3L760 326.1L740 325.2L720 323.8L700 322.4L680 321.4L660 321.0L640 321.1L620 321.7L600 322.2L580 322.5L560 322.0L540 320.6L520 318.2L500 315.2L480 311.8L460 308.5L440 305.9L420 304.3L400 303.9L380 304.8L360 306.6L340 309.0L320 311.6L300 313.8L280 315.4L260 316.3L240 316.6L220 316.4L200 316.3L180 316.6L160 317.5L140 319.1L120 321.3L100 323.9L80 326.4L60 328.2L40 329.1L20 328.8L0 327.2Z"/>
+          <path style="--i:4" fill="#5E5A50" d="M0 284.0L20 284.0L40 282.8L60 280.7L80 278.2L100 275.6L120 273.5L140 272.1L160 271.4L180 271.2L200 271.4L220 271.4L240 271.1L260 270.0L280 268.2L300 265.8L320 263.3L340 261.0L360 259.4L380 258.9L400 259.6L420 261.6L440 264.4L460 267.8L480 271.1L500 274.0L520 276.1L540 277.3L560 277.5L580 277.2L600 276.6L620 276.1L640 276.1L660 276.7L680 277.8L700 279.2L720 280.5L740 281.2L760 281.1L780 279.9L800 277.6L800 301.7L780 303.4L760 303.8L740 303.3L720 302.2L700 300.8L680 299.5L660 298.7L640 298.5L620 298.8L600 299.4L580 299.9L560 299.9L540 299.1L520 297.4L500 294.7L480 291.5L460 288.1L440 285.0L420 282.7L400 281.5L380 281.6L360 282.8L340 284.9L320 287.4L300 289.9L280 291.9L260 293.3L240 293.9L220 294.0L200 293.8L180 293.8L160 294.3L140 295.4L120 297.3L100 299.7L80 302.3L60 304.6L40 306.2L20 306.7L0 305.9Z"/>
+          <path style="--i:5" fill="#94897A" d="M0 261.7L20 260.9L40 259.0L60 256.6L80 254.0L100 251.7L120 250.0L140 249.0L160 248.7L180 248.8L200 248.9L220 248.7L240 247.9L260 246.4L280 244.2L300 241.7L320 239.3L340 237.4L360 236.5L380 236.7L400 238.3L420 240.8L440 244.1L460 247.5L480 250.6L500 253.0L520 254.5L540 255.1L560 254.9L580 254.3L600 253.8L620 253.5L640 253.9L660 254.8L680 256.1L700 257.5L720 258.5L740 258.8L760 258.0L780 256.0L800 253.1L800 277.6L780 279.9L760 281.1L740 281.2L720 280.5L700 279.2L680 277.8L660 276.7L640 276.1L620 276.1L600 276.6L580 277.2L560 277.5L540 277.3L520 276.1L500 274.0L480 271.1L460 267.8L440 264.4L420 261.6L400 259.6L380 258.9L360 259.4L340 261.0L320 263.3L300 265.8L280 268.2L260 270.0L240 271.1L220 271.4L200 271.4L180 271.2L160 271.4L140 272.1L120 273.5L100 275.6L80 278.2L60 280.7L40 282.8L20 284.0L0 284.0Z"/>
+          <path style="--i:6" fill="#7A7365" d="M0 238.8L20 237.3L40 235.0L60 232.4L80 229.9L100 228.0L120 226.7L140 226.2L160 226.2L180 226.3L200 226.3L220 225.8L240 224.5L260 222.5L280 220.1L300 217.6L320 215.5L340 214.2L360 214.0L380 215.1L400 217.3L420 220.4L440 223.8L460 227.1L480 229.8L500 231.6L520 232.5L540 232.6L560 232.1L580 231.5L600 231.1L620 231.2L640 231.9L660 233.1L680 234.5L700 235.7L720 236.2L740 235.8L760 234.3L780 231.7L800 228.4L800 253.1L780 256.0L760 258.0L740 258.8L720 258.5L700 257.5L680 256.1L660 254.8L640 253.9L620 253.5L600 253.8L580 254.3L560 254.9L540 255.1L520 254.5L500 253.0L480 250.6L460 247.5L440 244.1L420 240.8L400 238.3L380 236.7L360 236.5L340 237.4L320 239.3L300 241.7L280 244.2L260 246.4L240 247.9L220 248.7L200 248.9L180 248.8L160 248.7L140 249.0L120 250.0L100 251.7L80 254.0L60 256.6L40 259.0L20 260.9L0 261.7Z"/>
+          <path style="--i:7" fill="#B8744A" d="M0 215.4L20 213.4L40 210.8L60 208.3L80 206.1L100 204.6L120 203.8L140 203.6L160 203.7L180 203.8L200 203.5L220 202.5L240 200.8L260 198.5L280 196.0L300 193.7L320 192.0L340 191.4L360 192.1L380 193.9L400 196.7L420 200.1L440 203.5L460 206.4L480 208.6L500 209.8L520 210.2L540 209.8L560 209.2L580 208.7L600 208.6L620 209.1L640 210.1L660 211.5L680 212.8L700 213.6L720 213.6L740 212.5L760 210.2L780 207.1L800 203.5L800 228.4L780 231.7L760 234.3L740 235.8L720 236.2L700 235.7L680 234.5L660 233.1L640 231.9L620 231.2L600 231.1L580 231.5L560 232.1L540 232.6L520 232.5L500 231.6L480 229.8L460 227.1L440 223.8L420 220.4L400 217.3L380 215.1L360 214.0L340 214.2L320 215.5L300 217.6L280 220.1L260 222.5L240 224.5L220 225.8L200 226.3L180 226.3L160 226.2L140 226.2L120 226.7L100 228.0L80 229.9L60 232.4L40 235.0L20 237.3L0 238.8Z"/>
+          <path style="--i:8" fill="#5E5A50" d="M0 191.7L20 189.3L40 186.6L60 184.3L80 182.5L100 181.4L120 181.1L140 181.1L160 181.3L180 181.1L200 180.4L220 178.9L240 176.8L260 174.4L280 171.9L300 170.0L320 169.0L340 169.2L360 170.6L380 173.2L400 176.4L420 179.8L440 183.0L460 185.5L480 187.1L500 187.7L520 187.5L540 187.0L560 186.4L580 186.1L600 186.4L620 187.2L640 188.5L660 189.8L680 190.9L700 191.2L720 190.5L740 188.6L760 185.8L780 182.3L800 178.6L800 203.5L780 207.1L760 210.2L740 212.5L720 213.6L700 213.6L680 212.8L660 211.5L640 210.1L620 209.1L600 208.6L580 208.7L560 209.2L540 209.8L520 210.2L500 209.8L480 208.6L460 206.4L440 203.5L420 200.1L400 196.7L380 193.9L360 192.1L340 191.4L320 192.0L300 193.7L280 196.0L260 198.5L240 200.8L220 202.5L200 203.5L180 203.8L160 203.7L140 203.6L120 203.8L100 204.6L80 206.1L60 208.3L40 210.8L20 213.4L0 215.4Z"/>
+          <path style="--i:9" fill="#B8744A" d="M0 167.7L20 165.1L40 162.5L60 160.5L80 159.2L100 158.6L120 158.5L140 158.7L160 158.7L180 158.2L200 157.0L220 155.1L240 152.8L260 150.3L280 148.1L300 146.8L320 146.5L340 147.5L360 149.7L380 152.7L400 156.1L420 159.4L440 162.2L460 164.1L480 165.1L500 165.2L520 164.7L540 164.1L560 163.7L580 163.7L600 164.3L620 165.5L640 166.9L660 168.0L680 168.6L700 168.3L720 166.9L740 164.4L760 161.1L780 157.4L800 153.9L800 178.6L780 182.3L760 185.8L740 188.6L720 190.5L700 191.2L680 190.9L660 189.8L640 188.5L620 187.2L600 186.4L580 186.1L560 186.4L540 187.0L520 187.5L500 187.7L480 187.1L460 185.5L440 183.0L420 179.8L400 176.4L380 173.2L360 170.6L340 169.2L320 169.0L300 170.0L280 171.9L260 174.4L240 176.8L220 178.9L200 180.4L180 181.1L160 181.3L140 181.1L120 181.1L100 181.4L80 182.5L60 184.3L40 186.6L20 189.3L0 191.7Z"/>
+          <path style="--i:10" fill="#7A7365" d="M0 143.5L20 140.9L40 138.6L60 137.0L80 136.2L100 136.0L120 136.1L140 136.2L160 135.9L180 135.0L200 133.4L220 131.1L240 128.7L260 126.3L280 124.6L300 124.0L320 124.5L340 126.3L360 129.0L380 132.4L400 135.8L420 138.8L440 141.1L460 142.4L480 142.8L500 142.5L520 141.9L540 141.3L560 141.1L580 141.6L600 142.5L620 143.8L640 145.1L660 146.0L680 146.0L700 145.0L720 142.9L740 139.8L760 136.2L780 132.6L800 129.4L800 153.9L780 157.4L760 161.1L740 164.4L720 166.9L700 168.3L680 168.6L660 168.0L640 166.9L620 165.5L600 164.3L580 163.7L560 163.7L540 164.1L520 164.7L500 165.2L480 165.1L460 164.1L440 162.2L420 159.4L400 156.1L380 152.7L360 149.7L340 147.5L320 146.5L300 146.8L280 148.1L260 150.3L240 152.8L220 155.1L200 157.0L180 158.2L160 158.7L140 158.7L120 158.5L100 158.6L80 159.2L60 160.5L40 162.5L20 165.1L0 167.7Z"/>
+          <path style="--i:11" fill="#6A6459" d="M0 119.3L20 116.9L40 115.0L60 113.9L80 113.4L100 113.5L120 113.6L140 113.5L160 112.9L180 111.5L200 109.5L220 107.0L240 104.6L260 102.7L280 101.6L300 101.7L320 103.0L340 105.5L360 108.7L380 112.1L400 115.4L420 117.9L440 119.6L460 120.3L480 120.2L500 119.6L520 119.0L540 118.6L560 118.8L580 119.6L600 120.8L620 122.2L640 123.2L660 123.6L680 123.0L700 121.2L720 118.5L740 115.0L760 111.3L780 107.9L800 105.3L800 129.4L780 132.6L760 136.2L740 139.8L720 142.9L700 145.0L680 146.0L660 146.0L640 145.1L620 143.8L600 142.5L580 141.6L560 141.1L540 141.3L520 141.9L500 142.5L480 142.8L460 142.4L440 141.1L420 138.8L400 135.8L380 132.4L360 129.0L340 126.3L320 124.5L300 124.0L280 124.6L260 126.3L240 128.7L220 131.1L200 133.4L180 135.0L160 135.9L140 136.2L120 136.1L100 136.0L80 136.2L60 137.0L40 138.6L20 140.9L0 143.5Z"/>
+          <path style="--i:12" fill="#A5673F" d="M0 95.2L20 93.1L40 91.7L60 91.0L80 90.9L100 91.1L120 91.1L140 90.7L160 89.6L180 87.8L200 85.4L220 83.0L240 80.8L260 79.4L280 79.0L300 79.9L320 82.0L340 85.0L360 88.4L380 91.8L400 94.6L420 96.6L440 97.7L460 97.8L480 97.4L500 96.7L520 96.2L540 96.2L560 96.8L580 97.9L600 99.2L620 100.4L640 101.0L660 100.8L680 99.4L700 97.0L720 93.8L740 90.1L760 86.5L780 83.6L800 81.6L800 105.3L780 107.9L760 111.3L740 115.0L720 118.5L700 121.2L680 123.0L660 123.6L640 123.2L620 122.2L600 120.8L580 119.6L560 118.8L540 118.6L520 119.0L500 119.6L480 120.2L460 120.3L440 119.6L420 117.9L400 115.4L380 112.1L360 108.7L340 105.5L320 103.0L300 101.7L280 101.6L260 102.7L240 104.6L220 107.0L200 109.5L180 111.5L160 112.9L140 113.5L120 113.6L100 113.5L80 113.4L60 113.9L40 115.0L20 116.9L0 119.3Z"/>
+          <path style="--i:13" fill="#B8744A" d="M0 71.2L20 69.5L40 68.6L60 68.3L80 68.4L100 68.6L120 68.4L140 67.5L160 66.0L180 63.8L200 61.3L220 59.0L240 57.3L260 56.5L280 57.0L300 58.7L320 61.4L340 64.7L360 68.1L380 71.2L400 73.6L420 75.0L440 75.4L460 75.1L480 74.5L500 73.9L520 73.7L540 74.0L560 74.9L580 76.2L600 77.5L620 78.4L640 78.5L660 77.5L680 75.5L700 72.5L720 68.9L740 65.3L760 62.0L780 59.6L800 58.4L800 81.6L780 83.6L760 86.5L740 90.1L720 93.8L700 97.0L680 99.4L660 100.8L640 101.0L620 100.4L600 99.2L580 97.9L560 96.8L540 96.2L520 96.2L500 96.7L480 97.4L460 97.8L440 97.7L420 96.6L400 94.6L380 91.8L360 88.4L340 85.0L320 82.0L300 79.9L280 79.0L260 79.4L240 80.8L220 83.0L200 85.4L180 87.8L160 89.6L140 90.7L120 91.1L100 91.1L80 90.9L60 91.0L40 91.7L20 93.1L0 95.2Z"/>
+          <path style="--i:14" fill="#5E5A50" d="M0 47.5L20 46.3L40 45.8L60 45.8L80 46.0L100 46.0L120 45.4L140 44.1L160 42.1L180 39.7L200 37.3L220 35.3L240 34.2L260 34.2L280 35.4L300 37.8L320 41.0L340 44.5L360 47.7L380 50.4L400 52.1L420 52.9L440 52.8L460 52.3L480 51.6L500 51.2L520 51.3L540 52.0L560 53.2L580 54.5L600 55.6L620 56.0L640 55.4L660 53.8L680 51.1L700 47.7L720 44.0L740 40.6L760 37.8L780 36.2L800 35.7L800 58.4L780 59.6L760 62.0L740 65.3L720 68.9L700 72.5L680 75.5L660 77.5L640 78.5L620 78.4L600 77.5L580 76.2L560 74.9L540 74.0L520 73.7L500 73.9L480 74.5L460 75.1L440 75.4L420 75.0L400 73.6L380 71.2L360 68.1L340 64.7L320 61.4L300 58.7L280 57.0L260 56.5L240 57.3L220 59.0L200 61.3L180 63.8L160 66.0L140 67.5L120 68.4L100 68.6L80 68.4L60 68.3L40 68.6L20 69.5L0 71.2Z"/>
+          <path style="--i:15" fill="#8FA37E" d="M0 24.1L20 23.4L40 23.3L60 23.4L80 23.5L100 23.1L120 22.1L140 20.4L160 18.1L180 15.6L200 13.4L220 12.0L240 11.5L260 12.4L280 14.4L300 17.3L320 20.7L340 24.1L360 27.0L380 29.1L400 30.2L420 30.5L440 30.1L460 29.4L480 28.8L500 28.7L520 29.2L540 30.2L560 31.5L580 32.7L600 33.4L620 33.2L640 32.0L660 29.6L680 26.4L700 22.8L720 19.2L740 16.2L760 14.1L780 13.2L800 13.4L800 35.7L780 36.2L760 37.8L740 40.6L720 44.0L700 47.7L680 51.1L660 53.8L640 55.4L620 56.0L600 55.6L580 54.5L560 53.2L540 52.0L520 51.3L500 51.2L480 51.6L460 52.3L440 52.8L420 52.9L400 52.1L380 50.4L360 47.7L340 44.5L320 41.0L300 37.8L280 35.4L260 34.2L240 34.2L220 35.3L200 37.3L180 39.7L160 42.1L140 44.1L120 45.4L100 46.0L80 46.0L60 45.8L40 45.8L20 46.3L0 47.5Z"/>
+        </svg>
+        <div class="today">
+          <p class="today-head">Today <span id="today-n">7 of 7 done</span></p>
+          <ul>
+            <li style="--q:0"><span>Protein</span></li>
+            <li style="--q:1"><span>Steps</span></li>
+            <li style="--q:2"><span>Water</span></li>
+            <li style="--q:3"><span>Workout</span></li>
+            <li style="--q:4"><span>Sleep</span></li>
+            <li style="--q:5"><span>Meds &amp; supps</span></li>
+            <li style="--q:6"><span>Journal</span></li>
+          </ul>
+          <p class="today-note"><span class="a">Today's layer is down.</span><span class="b">The whole day, cleared. Today's layer is copper.</span></p>
+        </div>
+      </div>
+    </div>
+    <figure class="phone" data-scrub><img loading="lazy" src="assets/img/shots/home-lowest-night.webp" width="720" height="1564" alt="Your strata in Stryv: sixteen days drawn as layers of rock, with copper bands for the days that were fully cleared."></figure>
+  </div>
+</section>
+
+<figure class="life" data-scrub style="--pos:80% 50%">
+  <svg class="fold" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C1B18" d="M0 60C230 38 430 84 720 58S1150 34 1300 54 1410 70 1440 62V96H0Z"/></svg>
+  <img src="assets/img/life/morning-2048.webp" srcset="assets/img/life/morning-1024.webp 1024w, assets/img/life/morning-2048.webp 2048w" sizes="100vw" width="2048" height="1152" loading="lazy" decoding="async" alt="A man in a bright kitchen at seven in the morning, holding a glass of water and looking out the window.">
+  <figcaption class="life-copy"><div><p class="life-big">The day starts small.</p><p class="life-say">Water, a stretch, a look at what today asks of you. Stryv keeps it in one place.</p></div></figcaption>
+</figure>
+
+<section class="layer cream" id="home" data-scrub aria-labelledby="h-home">
+  <svg class="fold" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#8B8374" d="M0 34C150 8 330 52 560 30S1010 4 1220 26 1380 44 1440 30V96H0Z"/>
+    <path fill="#C2B79F" d="M0 54C190 30 380 74 640 50S1090 26 1260 46 1400 62 1440 52V96H0Z"/>
+    <path fill="#F3EFE6" d="M0 74C230 54 430 92 720 70S1150 50 1300 66 1410 80 1440 74V96H0Z"/>
+  </svg>
+  <div class="wrap home-grid">
+    <div>
+      <h2 id="h-home">One home for the day.</h2>
+      <p class="say">Training, protein, steps, water and sleep in one place, with the single most useful thing to do next. You open it and it tells you what today is.</p>
+    </div>
+    <div class="pair">
+      <figure class="phone" data-scrub><img loading="lazy" src="assets/img/shots/home.webp" width="720" height="1564" alt="Stryv Home: it is Upper A, training day, with a Start session button and the day's steps and water."></figure>
+      <figure class="phone" data-scrub><img loading="lazy" src="assets/img/shots/home-lower.webp" width="720" height="1564" alt="Further down Home: steps, water, supplements, nutrition and the strata card."></figure>
+    </div>
+  </div>
+</section>
+
+<figure class="life" data-scrub style="--from:transparent;--pos:70% 50%">
+  <svg class="fold" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#F3EFE6" d="M0 60C230 38 430 84 720 58S1150 34 1300 54 1410 70 1440 62V96H0Z"/></svg>
+  <img src="assets/img/life/water-2048.webp" srcset="assets/img/life/water-1024.webp 1024w, assets/img/life/water-2048.webp 2048w" sizes="100vw" width="2048" height="1152" loading="lazy" decoding="async" alt="A hiker crouched at a mountain stream in the rain, filling a steel bottle under a small cascade.">
+  <figcaption class="life-copy"><div><p class="life-big">Refill.</p><p class="life-say">Water, sleep and a line in the journal count toward the day, the same as a heavy set.</p></div></figcaption>
+  <svg class="fold low flip" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#1C1B18" d="M0 60C230 38 430 84 720 58S1150 34 1300 54 1410 70 1440 62V96H0Z"/></svg>
+</figure>
+
+<section class="layer night" id="habits" aria-labelledby="h-habits">
+  <div class="wrap hb-grid">
+    <div>
+      <h2 id="h-habits">Get a little better every day.</h2>
+      <p class="say">Fitness is one piece of it. The habits that hold everything else up are each a tap away, and each one counts toward the day.</p>
+      <ul class="habits">
+        <li>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M12 3.2c3.4 4 5.6 6.9 5.6 9.9a5.6 5.6 0 0 1-11.2 0c0-3 2.2-5.9 5.6-9.9Z"/></svg>
+          <div>
+            <h3>Water</h3>
+            <p>One tap adds a glass, and the ring fills toward your goal. Try it.</p>
+            <div class="sip" id="sip">
+              <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17"/><circle class="fill" cx="22" cy="22" r="17" pathLength="100"/></svg>
+              <p><b><output id="w-oz">60</output> oz</b>of 100 oz</p>
+              <button type="button" id="w-add" aria-label="Add 8 ounces of water">+8 oz</button>
+            </div>
+            <p class="sip-note" id="w-status" role="status"></p>
+          </div>
+        </li>
+        <li>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect pathLength="1" x="2.8" y="8" width="18.4" height="8" rx="4" transform="rotate(-45 12 12)"/><path pathLength="1" d="M9.2 9.2l5.6 5.6"/></svg>
+          <div>
+            <h3>Meds and stacks</h3>
+            <p>Your meds, vitamins and supplements in one list by time of day. Check each one off as you take it, with a reminder when it is due.</p>
+          </div>
+        </li>
+        <li>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M19.6 14.3A8 8 0 1 1 9.7 4.4a6.5 6.5 0 0 0 9.9 9.9Z"/></svg>
+          <div>
+            <h3>Sleep</h3>
+            <p>Last night's sleep, read from Apple Health or logged by hand, counted against the target you set.</p>
+          </div>
+        </li>
+        <li>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M12 6.2C9.7 4.8 7.1 4.6 4.5 5.4v13.2c2.6-.8 5.2-.6 7.5.8 2.3-1.4 4.9-1.6 7.5-.8V5.4c-2.6-.8-5.2-.6-7.5.8Z"/><path pathLength="1" d="M12 6.2v13.2"/></svg>
+          <div>
+            <h3>Journal</h3>
+            <p>How was today? Pick a mood and write a few lines to clear your head: wins, stressors, how training felt.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="pair">
+      <figure class="phone" data-scrub><img loading="lazy" src="assets/img/shots/journal-night.webp" width="720" height="1564" alt="The Journal in Stryv: How was today, five moods from Rough to Great, a notes field and a week of past entries."></figure>
+      <figure class="phone" data-scrub><img loading="lazy" src="assets/img/shots/meds-night.webp" width="720" height="1564" alt="Meds and supps: two of three taken today, grouped by morning, with a meal and evening, each with a check mark."></figure>
+    </div>
+  </div>
+</section>
+
+<section class="layer stone" id="eat" data-scrub aria-labelledby="h-eat">
+  <svg class="fold flip" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#8B8374" d="M0 40C150 14 330 58 560 36S1010 10 1220 32 1380 50 1440 36V96H0Z"/>
+    <path fill="#DCD3BE" d="M0 66C230 46 430 86 720 62S1150 42 1300 58 1410 74 1440 66V96H0Z"/>
+  </svg>
+  <div class="wrap split">
+    <div>
+      <h2 id="h-eat">Log food in seconds.</h2>
+      <p class="say">Search, scan a barcode or save your own. Protein comes first, with what is left today always in view.</p>
+      <ul class="ticks">
+        <li>One tap to log a recent food, a favorite or a recipe</li>
+        <li>Foods open at the amount you logged last</li>
+        <li>Water, fasting, sugar and fiber alongside</li>
+      </ul>
+    </div>
+    <figure class="phone" data-scrub style="--r:-3deg;--ty:16deg"><img loading="lazy" src="assets/img/shots/eat.webp" width="720" height="1564" alt="The Eat tab: 1,676 of 2,300 kcal, protein 141 of 180 grams, with barcode scan, food search and recipes."></figure>
+  </div>
+</section>
+
+<figure class="life" data-scrub style="--from:transparent;--pos:68% 50%">
+  <svg class="fold" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#DCD3BE" d="M0 60C230 38 430 84 720 58S1150 34 1300 54 1410 70 1440 62V96H0Z"/></svg>
+  <img src="assets/img/life/ridge-2048.webp" srcset="assets/img/life/ridge-1024.webp 1024w, assets/img/life/ridge-2048.webp 2048w" sizes="100vw" width="2048" height="1152" loading="lazy" decoding="async" alt="A trail runner small on a misty ridge, a folded rock outcrop rising out of the cloud behind him.">
+  <figcaption class="life-copy"><div><p class="life-big">Any ground counts.</p><p class="life-say">A trail run, a climb, a long walk in bad weather. Log it and it lands on the day.</p></div></figcaption>
+</figure>
+
+<section class="layer mossy" id="more" data-scrub aria-labelledby="h-more">
+  <svg class="fold" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#B8744A" d="M0 46C190 22 380 66 640 42S1090 18 1260 38 1400 54 1440 44V96H0Z"/>
+    <path fill="#46653A" d="M0 60C230 40 430 80 720 56S1150 36 1300 52 1410 68 1440 60V96H0Z"/>
+  </svg>
+  <div class="wrap split">
+    <div>
+      <h2 id="h-more">More than the gym.</h2>
+      <p class="say">A hike, a climb, a class, a sauna, a cold plunge. The quiet work too: meditation, reading, music practice, writing, art. Log any of them and it counts toward the day you showed up.</p>
+      <div class="kinds" data-scrub>
+        <ul>
+          <li>Hike</li><li>Climbing</li><li class="q">Meditation</li><li>Class</li><li class="q">Reading</li><li>Sauna</li><li>Cold plunge</li><li class="q">Music practice</li><li>Stationary bike</li><li class="q">Writing</li><li class="q">Art</li>
+        </ul>
+        <ul aria-hidden="true">
+          <li class="q">Music practice</li><li>Cold plunge</li><li class="q">Art</li><li>Hike</li><li class="q">Writing</li><li>Stationary bike</li><li class="q">Meditation</li><li>Sauna</li><li class="q">Reading</li><li>Climbing</li><li>Class</li>
+        </ul>
+      </div>
+    </div>
+    <figure class="phone" data-scrub style="--ty:16deg"><img loading="lazy" src="assets/img/shots/activity.webp" width="720" height="1564" alt="Log activity in Stryv: pick the activity, when and how long, how it felt, and a note."></figure>
+  </div>
+</section>
+
+<section class="layer mossy" id="walk" data-scrub aria-labelledby="h-walk">
+  <div class="wrap split">
+    <div>
+      <h2 id="h-walk">Paint the streets you walk.</h2>
+      <p class="say">Start a walk and Stryv builds a route from wherever you stand. The snail trail keeps a map of every street you have covered, and points you down the ones you have not.</p>
+    </div>
+    <div class="walk-vis" data-scrub>
+      <svg class="trail" viewBox="0 0 600 760" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g transform="rotate(-24 300 380)"><path class="grid" d="M-420 -420V1180M-360 -420V1180M-300 -420V1180M-240 -420V1180M-180 -420V1180M-120 -420V1180M-60 -420V1180M0 -420V1180M60 -420V1180M120 -420V1180M180 -420V1180M240 -420V1180M300 -420V1180M360 -420V1180M420 -420V1180M480 -420V1180M540 -420V1180M600 -420V1180M660 -420V1180M720 -420V1180M780 -420V1180M840 -420V1180M900 -420V1180M960 -420V1180M1020 -420V1180M-420 -360H1020M-420 -270H1020M-420 -180H1020M-420 -90H1020M-420 0H1020M-420 90H1020M-420 180H1020M-420 270H1020M-420 360H1020M-420 450H1020M-420 540H1020M-420 630H1020M-420 720H1020M-420 810H1020M-420 900H1020M-420 990H1020M-420 1080H1020M-420 1170H1020"/><path class="route" pathLength="1" d="M-120 180H120V90H240V270H120V360H420V180H540V450H300V540H480V630H240V540H60V720H360V900"/><circle class="head" cx="360" cy="900" r="8"/></g></svg>
+      <figure class="phone" data-scrub><img loading="lazy" src="assets/img/shots/walk.webp" width="720" height="1564" alt="The snail trail map: eight trails and fourteen miles of unique streets traced over a neighborhood."></figure>
+    </div>
+  </div>
+</section>
+
+<section class="layer paper" id="progress" data-scrub aria-labelledby="h-progress">
+  <svg class="fold flip" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#2F4727" d="M0 40C150 14 330 58 560 36S1010 10 1220 32 1380 50 1440 36V96H0Z"/>
+    <path fill="#FBF9F4" d="M0 60C230 40 430 80 720 56S1150 36 1300 52 1410 68 1440 60V96H0Z"/>
+  </svg>
+  <div class="wrap">
+    <h2 id="h-progress">Watch every lift pay off.</h2>
+    <p class="say">Progress you can see, read from the work you already logged and the numbers Apple Health already has.</p>
+    <figure class="life-inset" style="--pos:86% 50%">
+      <img src="assets/img/life/lift-2048.webp" srcset="assets/img/life/lift-1024.webp 1024w, assets/img/life/lift-2048.webp 2048w" sizes="(min-width: 1290px) 1180px, 100vw" width="2048" height="1152" loading="lazy" decoding="async" alt="A lifter resting on a bench between sets in a dark club gym at night, a loaded bar racked in front of him.">
+      <figcaption class="life-copy"><div><p class="life-big">Rest. Then beat it.</p><p class="life-say">Every set you log lands on the chart.</p></div></figcaption>
+    </figure>
+    <div class="two">
+      <div>
+        <figure class="phone" data-scrub><img loading="lazy" src="assets/img/shots/strength.webp" width="720" height="1564" alt="Strength progress: an estimated one-rep max and a thirty-day trend line for every lift."></figure>
+        <p class="cap">Every lift, charted<span>An estimated one-rep max for each movement, with a badge when you set a record.</span></p>
+      </div>
+      <div>
+        <figure class="phone" data-scrub><img loading="lazy" src="assets/img/shots/body.webp" width="720" height="1564" alt="The Body tab: steps, active energy, weight, body fat and sleep."></figure>
+        <p class="cap">Your body, by the numbers<span>Weight trend, body composition and the day's activity, read from Apple Health.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="crew night" id="stryvers" aria-labelledby="h-crew">
+  <div class="crew-art" data-scrub role="img" aria-label="Two friends walking side by side on a wet park path after a run, one of them laughing.">
+    <svg class="fold" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#FBF9F4" d="M0 60C230 38 430 84 720 58S1150 34 1300 54 1410 70 1440 62V96H0Z"/></svg>
+  </div>
+  <div class="crew-body">
+    <h2 id="h-crew">Stick with it, together.</h2>
+    <p class="say">Building a habit is the easy part. Keeping it is where the app, and a few other Stryvers, come in.</p>
+    <ul class="ticks">
+      <li>Your strata show every day you kept, one layer at a time</li>
+      <li>A coach line each day names the most useful thing to do next</li>
+      <li>Friends see your workouts, streaks and new bests, and can react or comment</li>
+    </ul>
+    <p class="say" style="margin-top:22px">It is a small circle, not a leaderboard. Progress over comparison.</p>
+  </div>
+</section>
+
+<section class="layer night" id="yours" data-scrub aria-labelledby="h-yours">
+  <div class="wrap yours-grid">
+    <div>
+      <h2 id="h-yours">On your phone first.</h2>
+      <p class="say">Stryv works with no account and no signal. Sign in only if you want a backup or a few friends to train alongside. No ads, and nothing sold.</p>
+      <p class="policy">The details are in the <a href="privacy.html">privacy policy</a>.</p>
+    </div>
+    <dl class="also">
+      <div><dt>Your program, not ours</dt><dd>Build your own split, import your history, and swap a day when life moves it.</dd></div>
+      <div><dt>On your wrist</dt><dd>Live heart rate and zones on Apple Watch while you train, saved to Apple Health when you finish.</dd></div>
+      <div><dt>A coach in your corner</dt><dd>One line a day that connects training, protein, steps and sleep, and names the most useful thing to do next.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="join" id="join" aria-labelledby="h-join">
+  <div class="join-art" data-scrub role="img" aria-label="A dirt trail setting out at dawn past a wooden post, toward a distant cliff."><video class="loop" data-loop="assets/video/trail-portrait.mp4" data-wide="assets/video/trail-wide.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></div>
+  <div class="join-body">
+    <div>
+      <h2 id="h-join">The trail starts here.</h2>
+      <p class="say">Stryv is in beta on TestFlight, Apple's app for trying software before it reaches the App Store. It is built by one person, and testers' notes decide what gets built next.</p>
+      <ol class="steps">
+        <li><b>Get TestFlight</b>It is free from Apple, on the <a href="https://apps.apple.com/us/app/testflight/id899247664">App Store</a>.</li>
+        <li><b>Open your invite</b>Tap the button below on your iPhone and follow Apple's steps to install Stryv.</li>
+        <li><b>Say what you think</b>Send a note from TestFlight any time. Every one gets read.</li>
+      </ol>
+      <a class="btn glint" id="join-cta" data-join href="https://testflight.apple.com/join/jNtzavaX">Join the beta on TestFlight
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9h13M10.5 4l5 5-5 5"/></svg>
+      </a>
+    </div>
+    <aside class="qr"><img loading="lazy" src="assets/img/testflight-qr.svg" width="330" height="330" alt="QR code for the Stryv TestFlight invite.">On a computer? Point your iPhone camera here.</aside>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span class="wordmark" role="img" aria-label="Stryv"></span>
+  <nav class="foot-links" aria-label="Footer">
+    <a href="support.html">Support</a>
+    <a href="privacy.html">Privacy policy</a>
+  </nav>
+  <p class="legal">© 2026 Stryv. Screens show sample data. Apple, iPhone, Apple Watch, Apple Health and TestFlight are trademarks of Apple Inc.</p>
+</footer>
+
+<div class="dock" id="dock" aria-hidden="true">
+  <a class="btn" data-join tabindex="-1" href="https://testflight.apple.com/join/jNtzavaX">Join the beta
+    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9h13M10.5 4l5 5-5 5"/></svg>
+  </a>
+</div>
+
+<script>
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var saveData = navigator.connection && navigator.connection.saveData;
+
+  // The loops load when they come near the screen and rest when they leave it.
+  var loops = [].slice.call(document.querySelectorAll('video[data-loop]'));
+  if (loops.length && !reduce && !saveData && 'IntersectionObserver' in window) {
+    var wideNow = matchMedia('(min-aspect-ratio: 1/1)').matches;
+    var near = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var v = en.target;
+        if (en.isIntersecting) {
+          if (!v.getAttribute('src')) {
+            v.addEventListener('playing', function () { v.classList.add('is-on'); }, { once: true });
+            v.src = (wideNow && v.dataset.wide) || v.dataset.loop;
+          }
+          var going = v.play();
+          if (going && going.catch) going.catch(function () {});
+        } else if (v.getAttribute('src')) {
+          v.pause();
+        }
+      });
+    }, { rootMargin: '240px 0px' });
+    loops.forEach(function (v) { near.observe(v); });
+  }
+
+  // Water: the tile on Home, in miniature.
+  var wAdd = document.getElementById('w-add'), wOz = document.getElementById('w-oz');
+  var wStatus = document.getElementById('w-status'), sip = document.getElementById('sip');
+  if (wAdd && wOz && sip) {
+    var oz = 60;
+    wAdd.addEventListener('click', function () {
+      oz = Math.min(100, oz + 8);
+      wOz.textContent = oz;
+      sip.style.setProperty('--oz', oz);
+      if (oz >= 100) {
+        wAdd.disabled = true; wAdd.textContent = 'Done';
+        wStatus.textContent = 'Goal met. Water is checked off for today.';
+      } else {
+        wStatus.textContent = (100 - oz) + ' oz to go.';
+      }
+    });
+  }
+
+  // Dock: shows once the hero button is out of view, steps aside at the join section.
+  var dock = document.getElementById('dock');
+  var heroCta = document.getElementById('hero-cta');
+  var join = document.querySelector('.join-body');
+  if (dock && 'IntersectionObserver' in window) {
+    var heroSeen = true, joinSeen = false;
+    var link = dock.querySelector('a');
+    var sync = function () {
+      var on = !heroSeen && !joinSeen;
+      dock.classList.toggle('is-on', on);
+      dock.setAttribute('aria-hidden', on ? 'false' : 'true');
+      link.tabIndex = on ? 0 : -1;
+    };
+    new IntersectionObserver(function (e) { heroSeen = e[0].isIntersecting; sync(); }).observe(heroCta);
+    new IntersectionObserver(function (e) { joinSeen = e[0].isIntersecting; sync(); }, { rootMargin: '0px 0px -120px 0px' }).observe(join);
+  }
+
+  // Scroll-linked motion. Every default in the CSS is the finished state, so none of this is needed to read the page.
+  var root = document.documentElement;
+  var hero = document.querySelector('[data-hero]');
+  var scrubEls = [].slice.call(document.querySelectorAll('[data-scrub]'));
+  if (!reduce && hero && 'IntersectionObserver' in window) {
+    root.classList.add('scrub');
+    var daysEl = document.getElementById('days'), todayEl = document.getElementById('today-n');
+    var route = document.querySelector('.route'), head = document.querySelector('.head');
+    var routeLen = route && route.getTotalLength ? route.getTotalLength() : 0;
+    var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    var pageTop = function (el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
+    var items = [], vh = 1, heroH = 1, queued = false, lastH = -1;
+    var frame = function () {
+      queued = false;
+      var sy = window.scrollY;
+      var h = clamp(sy / heroH);
+      if (h !== lastH) { lastH = h; hero.style.setProperty('--h', h.toFixed(3)); }
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i], top = it.top - sy;
+        if (top > vh + 240 || top + it.h < -240) continue;
+        var p = clamp((vh - top) / (vh + it.h));
+        if (Math.abs(p - it.p) < 0.0008) continue;
+        it.p = p;
+        var e = clamp((vh - top) / (vh * 0.62));
+        e = 1 - Math.pow(1 - e, 3);
+        var st = it.el.style;
+        st.setProperty('--p', p.toFixed(4));
+        st.setProperty('--e', e.toFixed(4));
+        st.setProperty('--f', clamp((vh - top) / vh).toFixed(4));
+        if (it.stack && daysEl) {
+          daysEl.textContent = Math.floor(Math.min(16, Math.max(0, p * 60 - 5)));
+          var done = Math.max(0, Math.min(7, Math.floor((p - 0.4) / 0.02) + 1));
+          if (todayEl) todayEl.textContent = done + ' of 7 done';
+          it.el.classList.toggle('is-cu', p >= 0.56);
+        }
+        if (it.walk && routeLen && head) {
+          var pt = route.getPointAtLength(routeLen * clamp((p - 0.06) * 2.1));
+          head.setAttribute('cx', pt.x.toFixed(1)); head.setAttribute('cy', pt.y.toFixed(1));
+        }
+      }
+    };
+    var measure = function () {
+      vh = window.innerHeight; heroH = hero.offsetHeight || 1;
+      items = scrubEls.map(function (el) {
+        return { el: el, top: pageTop(el), h: el.offsetHeight, p: -1, stack: el.classList.contains('stack'), walk: el.classList.contains('walk-vis') };
+      });
+      frame();
+    };
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    measure();
+
+    // Headings come up a word at a time; lists settle one row after another.
+    var once = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var t = en.target;
+        t.classList.add('is-in');
+        [].forEach.call(t.querySelectorAll('.lay'), function (c) { c.classList.add('is-in'); });
+        once.unobserve(t);
+      });
+    }, { threshold: 0.35 });
+    [].forEach.call(document.querySelectorAll('main h2'), function (h2) {
+      var words = h2.textContent.trim().split(/\s+/);
+      h2.textContent = '';
+      words.forEach(function (word, n) {
+        var outer = document.createElement('span'), inner = document.createElement('span');
+        outer.className = 'w'; inner.textContent = word; inner.style.setProperty('--n', n);
+        outer.appendChild(inner); h2.appendChild(outer);
+        if (n < words.length - 1) h2.appendChild(document.createTextNode(' '));
+      });
+      h2.classList.add('words');
+      once.observe(h2);
+    });
+    [].forEach.call(document.querySelectorAll('.ticks, .also, .steps, .habits'), function (list) {
+      [].forEach.call(list.children, function (c, n) { c.classList.add('lay'); c.style.setProperty('--n', n); });
+      once.observe(list);
+    });
+  }
+
+  // The set row. Last time is whatever you logged last, so beating it moves the bar.
+  var last = { w: 205, r: 6 }, now = { w: 205, r: 6 };
+  var elW = document.getElementById('d-w'), elR = document.getElementById('d-r');
+  var elLast = document.getElementById('d-last'), elBest = document.getElementById('d-best');
+  var elLog = document.getElementById('d-log'), elStatus = document.getElementById('d-status');
+  if (!elLog) return;
+  var est = function (s) { return s.w * (1 + s.r / 30); };
+  var label = function (s) { return s.w + ' × ' + s.r; };
+  var bump = function (el) { if (reduce) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+  var paint = function (changed) {
+    elW.textContent = now.w; elR.textContent = now.r;
+    elLog.textContent = 'Log ' + label(now);
+    elLog.classList.remove('is-done');
+    var d = est(now) - est(last);
+    var wasBest = elBest.classList.contains('is-on');
+    elBest.classList.toggle('is-on', d > 0.01);
+    if (d > 0.01 && !wasBest && !reduce) { var row = elBest.parentNode; row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
+    if (changed) {
+      elStatus.textContent = d > 0.01 ? 'That beats last time. Log it.'
+        : d < -0.01 ? 'Under last time. Some days are like that, and it still counts.'
+        : 'Same as last time. One more rep beats it.';
+    }
+  };
+  document.querySelectorAll('.demo-steps button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.w) { now.w = Math.min(495, Math.max(45, now.w + Number(b.dataset.w))); bump(elW); }
+      if (b.dataset.r) { now.r = Math.min(20, Math.max(1, now.r + Number(b.dataset.r))); bump(elR); }
+      paint(true);
+    });
+  });
+  elLog.addEventListener('click', function () {
+    var beat = est(now) - est(last) > 0.01;
+    last = { w: now.w, r: now.r };
+    elLast.textContent = label(last);
+    bump(elLast);
+    elBest.classList.remove('is-on');
+    elLog.textContent = 'Logged';
+    elLog.classList.add('is-done');
+    elStatus.textContent = (beat ? 'New best. ' : 'Logged. ') + 'Next time the row opens at ' + label(last) + ', and that is the number to beat.';
+  });
+})();
+</script>
 </body>
 </html>
