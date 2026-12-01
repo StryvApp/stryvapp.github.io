@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Support · Stryv</title>
-<meta name="description" content="Help with Stryv: how to reach us, where your data is stored, backups, deleting your account, reports and blocks, and Apple Health.">
+<meta name="description" content="Help with Stryv: the TestFlight beta, how to reach us, where your data is stored, backups, deleting your account, reports and blocks, and Apple Health.">
 <meta name="theme-color" content="#1C1B18" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141310" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
@@ -144,6 +144,25 @@ footer .wordmark{width:84px}
       <p>Email <a href="mailto:brian@stryv.health">brian@stryv.health</a> — I read everything and usually reply within a day or two.</p>
     </aside>
     <section class="faq copy">
+      <h2>The TestFlight beta</h2>
+      <h3>How do I send feedback?</h3>
+      <p>Take a screenshot in Stryv, tap its thumbnail, tap Done, then Share Beta Feedback. Or open the TestFlight app, tap Stryv, then Send Beta Feedback. Both reach me directly, and so does an email to the address on this page. Apple's own steps are on the <a href="https://testflight.apple.com/">TestFlight page</a>.</p>
+      <h3>Does the beta cost anything?</h3>
+      <p>No. The beta is free and there is nothing to buy in the app.</p>
+      <h3>How long does a build last?</h3>
+      <p>Apple lets each build run for up to 90 days from the day it is uploaded. TestFlight shows the days left under the app's name. Once a build expires it will not open until you update to a newer one.</p>
+      <h3>Will I lose my data when a new build arrives?</h3>
+      <p>No. A new build installs over the one you have, and what you logged stays on your phone. Deleting the app does remove it, so if you want a safety net, create an account in Settings → Account and your data is backed up.</p>
+      <h3>Which iPhones does it run on?</h3>
+      <p>Any iPhone with iOS 18 or later. The built-in coach is a set of rules that works on every one of them. The AI coach is optional: Apple's on-device model needs iOS 26 or later, and Gemma, a model that runs on your phone, is a one-time download of about 2.6 GB over Wi-Fi.</p>
+      <h3>What do I need for Snap a plate?</h3>
+      <p>Your own API key from Anthropic or OpenAI. The photo goes straight from your phone to the service you picked, and any charge for it comes from that service, not from Stryv. The <a href="privacy.html#photo-estimates-optional">privacy policy</a> has the details.</p>
+      <h3>How do I turn off usage analytics?</h3>
+      <p>Settings → Privacy → Share anonymous usage. Turning it off stops every request to the analytics service.</p>
+      <h3>Is the coach medical advice?</h3>
+      <p>No. Stryv is a training and nutrition log, and its coach gives general fitness suggestions from what you logged. It is not a doctor, and it does not diagnose or treat anything. Medication and supplement reminders only repeat what you entered. Talk to a doctor about anything medical, about any change to a medication, and before a new training or eating plan if you have a health condition.</p>
+      <h3>How do I leave the beta?</h3>
+      <p>In the TestFlight app, open Stryv's page and tap Stop Testing. To remove your data as well, delete your account first (Settings → Account → Delete Account), then delete the app.</p>
       <h2>Common questions</h2>
       <h3>Where is my data stored?</h3>
       <p>On your device. An account is optional and is used for backup, social features and walking loops. See the <a href="privacy.html">privacy policy</a>.</p>
@@ -152,7 +171,7 @@ footer .wordmark{width:84px}
       <h3>How do I delete my account?</h3>
       <p>Settings → Account → Delete Account. This permanently removes all server-side data immediately.</p>
       <h3>How do I report or block someone?</h3>
-      <p>Tap the three dots on any post, comment, or friend and choose Report or Block. Reports are reviewed as soon as possible. Content that breaks the community rules is removed, and so is the account responsible. Blocking is immediate and the other person is not told. To undo a block, go to Friends, Manage friends, Blocked. You can also email a report to the address above.</p>
+      <p>Tap the three dots on any post, comment, or friend and choose Report or Block. Reports are reviewed as soon as possible. Content that breaks the <a href="community-rules.html">community rules</a> is removed, and so is the account responsible. Blocking is immediate and the other person is not told. To undo a block, go to Friends, Manage friends, Blocked. You can also email a report to the address above.</p>
       <h3>Apple Health isn't showing data</h3>
       <p>Check Settings → Health → Data Access &amp; Devices → Stryv on your iPhone and make sure read access is granted.</p>
     </section>
@@ -166,6 +185,7 @@ footer .wordmark{width:84px}
       <a href="./">Home</a>
       <a href="support.html">Support</a>
       <a href="privacy.html">Privacy policy</a>
+      <a href="community-rules.html">Community rules</a>
     </nav>
     <p class="legal">© 2026 Stryv</p>
   </div>
